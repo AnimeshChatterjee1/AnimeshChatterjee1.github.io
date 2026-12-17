@@ -425,10 +425,15 @@ class Hero extends Pointer {
     const off = document.createElement('canvas'); off.width = ow; off.height = oh;
     const c = off.getContext('2d', { willReadFrequently: true });
     c.setTransform(0.5, 0, 0, 0.5, 0, 0); c.fillStyle = '#fff';
-    this.ny = H * (W < 640 ? 0.34 : 0.4);
     c.font = '600 100px ' + FONT;
     const w100 = c.measureText('ANIMESH').width || 480;
-    const size = Math.min(H * 0.34, (W * (W < 640 ? 0.88 : 0.8)) / w100 * 100);
+    let size = Math.min(H * 0.34, (W * (W < 640 ? 0.88 : 0.8)) / w100 * 100);
+    this.ny = H * (W < 640 ? 0.34 : 0.4);
+    const cp = this.canvas.parentNode && this.canvas.parentNode.querySelector ? this.canvas.parentNode.querySelector('#hero-copy') : null;
+    if (cp && cp.offsetHeight) {
+      const top = H * 0.07, bot = cp.offsetTop - Math.max(28, H * 0.05), band = bot - top;
+      if (band > 60) { size = Math.min(size, band / 0.78); this.ny = top + band / 2; }
+    }
     c.font = '600 ' + Math.round(size) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText('ANIMESH', W / 2, this.ny);
     const d = c.getImageData(0, 0, ow, oh).data, cand = [];
