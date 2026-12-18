@@ -178,7 +178,7 @@ section+section{border-top:1px solid var(--line)}
 @media (min-width:900px) and (min-height:720px){.ch-row>.fig{position:sticky;top:84px}}
 @media (min-width:900px){.ch-flip .ch-row{flex-direction:row-reverse}.ch-wide .ch-row{flex-direction:column;gap:36px}.ch-wide .ch-row>.fig{position:static;flex:none;width:var(--vw,100vw);margin-left:calc(50% - var(--vw,100vw) / 2)}.ch-wide .box-wipe{aspect-ratio:21/9}.ch-wide .fig>figcaption{margin:0 calc((var(--vw,100vw) - min(var(--vw,100vw),1240px)) / 2 + var(--padX))}.ch-wide .ch-text{flex:none;width:100%;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px 72px;align-content:start}.ch-wide .ch-text>p{grid-row:1 / span 3}}
 @media (max-width:899px){:root{--chGap:96px}.ch-row{flex-direction:column;gap:28px}.ch-row>.fig,.ch-text{flex:none;width:100%}}
-@media (max-width:699px){.hero{height:auto;min-height:0}.hero>.hero-feed{position:relative;aspect-ratio:4/5}.hero-scrim{display:none}.hero-inner{position:relative;padding-top:28px;padding-bottom:56px}}
+@media (max-width:699px){.hero{height:auto;min-height:0}.hero>.hero-feed{position:relative;aspect-ratio:4/5}.hero-scrim{display:none}.hero-inner{position:static;padding-top:28px;padding-bottom:56px}.hero-report{position:absolute;left:var(--padX);right:var(--padX);top:calc(var(--vw,100vw) * 1.25 - 14px);transform:translateY(-100%);width:auto;padding:10px 12px 10px 14px;background:rgba(15,16,18,.8)}.cam-out-text{font-size:15px}}
 @media (max-width:639px){:root{--wide:none;--secPad:72px}.ch-head{grid-template-columns:1fr}.ch-n{display:flex;align-items:baseline;gap:10px;font-size:64px;margin-bottom:16px}.ch-n small{margin:0}
 .box-feeds{aspect-ratio:8/7}.box-frames{aspect-ratio:3/4}.box-mem{aspect-ratio:4/5}.box-gpu{aspect-ratio:5/7}.box-deploy{aspect-ratio:4/5}.box-space{aspect-ratio:1/1}.box-qubit{aspect-ratio:1/1}}
 @media (max-width:519px){.box-gpu{aspect-ratio:4/9}}
@@ -637,7 +637,7 @@ class Pointer {
     this.canvas = el;
     this.onMove = (e) => {
       const r = el.getBoundingClientRect();
-      this.mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
+      this.mouse = { x: e.clientX - r.left, y: e.clientY - r.top, isTouch: e.pointerType === 'touch' };
       if (e.type === 'pointerdown') this.host.touched[this.key] = Date.now();
       if (this.host.reduce) this.host.loop();
     };
@@ -699,8 +699,8 @@ class Viz extends Pointer {
   /**
    * The hero feed, cut into the patches a vision transformer reads. Patches over people light up
    * with attention; the person who stops by the gate heats up until flagged after LOITER_S seconds.
-   * The pointer shows its patches in thermal, a tap pins one person, and the model's report streams
-   * into the cam-say element word by word.
+   * The pointer shows its patches in thermal (a finger's lens sits just above it, so the finger does not
+   * hide it), a tap pins the nearest person, and the model's report streams into the cam-say element.
    */
   cam(c, W, H, t, dt) {
     const T = this.host.reduce ? 21 : t, s = Math.max(3, Math.min(7, Math.round(W / 190))), bw = Math.ceil(W / s), bh = Math.ceil(H / s);
@@ -736,7 +736,7 @@ class Viz extends Pointer {
     const rate = this.host.reduce ? 1 : Math.min(1, (dt || 0.016) * 4);
     for (let i = 0; i < n; i++) this.att[i] += (target[i] - this.att[i]) * rate;
 
-    const m = this.mouse, lensR = cell * 2.4;
+    const lensR = cell * 2.4, m = this.mouse && (this.mouse.isTouch ? { x: this.mouse.x, y: this.mouse.y - lensR * 1.2 } : this.mouse);
     if (m && this.host.reading) this.host.reading.tally.lens = true;
     c.lineWidth = 1;
     for (let r = 0; r < rows; r++) {
@@ -798,7 +798,9 @@ class Viz extends Pointer {
     const v = this.camView;
     if (!v) return;
     const sx = x / v.s, sy = y / v.s;
-    const hit = v.people.findIndex((p) => Math.abs(sx - p.x) < p.h * 0.3 && sy > p.y - p.h * 1.1 && sy < p.y + p.h * 0.1);
+    const gap = (p) => (Math.abs(sx - p.x) < p.h * 0.45 && sy > p.y - p.h * 1.2 && sy < p.y + p.h * 0.2 ? Math.abs(sx - p.x) : Infinity);
+    let hit = -1;
+    v.people.forEach((p, i) => { if (gap(p) < (hit < 0 ? Infinity : gap(v.people[hit]))) hit = i; });
     this.pin = hit >= 0 ? hit : undefined;
     if (hit >= 0 && this.host.reading) this.host.reading.tally.pins++;
     this.pinUntil = v.T + 9;
@@ -1642,10 +1644,10 @@ class Viz extends Pointer {
 const TRACK_KEEP_MS = 2000, TRACK_TRAIL_MS = 1200, TRACK_W = 92, TRACK_H = 116;
 
 /**
- * The page backdrop: two slow light washes that swap as you scroll, a tint per chapter, film grain, and on a mouse a faint
- * tracking box that follows the pointer through empty parts of the page, the way the chapter 1 tracker
- * follows a person. Over a figure or a link the track is lost and the box coasts on its last velocity;
- * back within two seconds it keeps its number, later it gets a new one. fit() also publishes the viewport width
+ * The page backdrop: two slow light washes that swap as you scroll, a tint per chapter, film grain, and a faint
+ * tracking box that follows the mouse, or a finger on a touch screen, the way the chapter 1 tracker follows a
+ * person. Over a figure or a link, or when the finger lifts, the track is lost and the box coasts on its last
+ * velocity; back within two seconds it keeps its number, later it gets a new one. fit() also publishes the viewport width
  * without the scrollbar as --vw, which full-width figures use.
  */
 class Backdrop {
@@ -1661,9 +1663,15 @@ class Backdrop {
     addEventListener('resize', () => this.fit());
     addEventListener('scroll', () => this.shade(), { passive: true });
     this.shade();
-    if (!matchMedia('(pointer: fine)').matches) return;
-    addEventListener('pointermove', (e) => this.see(e));
-    document.documentElement.addEventListener('pointerleave', () => this.lose());
+    if (matchMedia('(pointer: fine)').matches) {
+      addEventListener('pointermove', (e) => this.see(e.target, e.clientX, e.clientY));
+      document.documentElement.addEventListener('pointerleave', () => this.lose());
+      return;
+    }
+    const touch = (e) => { const p = e.touches[0]; if (p) this.see(e.target, p.clientX, p.clientY); };
+    addEventListener('touchstart', touch, { passive: true });
+    addEventListener('touchmove', touch, { passive: true });
+    ['touchend', 'touchcancel'].forEach((ev) => addEventListener(ev, () => this.lose(), { passive: true }));
   }
   grain() {
     const g = document.createElement('canvas'), n = 128;
@@ -1685,15 +1693,15 @@ class Backdrop {
     this.warm.style.opacity = (0.2 + 0.8 * p).toFixed(3);
     this.cool.style.opacity = (1 - 0.65 * p).toFixed(3);
   }
-  see(e) {
+  see(target, x, y) {
     if (this.isReduced()) return;
-    if (e.target.closest && e.target.closest('.box, .hero, a, button, .seg')) { this.lose(); return; }
+    if (target.closest && target.closest('.box, .hero, a, button, .seg')) { this.lose(); return; }
     const now = performance.now(), T = this.track;
     if (!T || (T.isLost && now - T.lostAt > TRACK_KEEP_MS)) {
-      this.track = { id: ++this.ids, x: e.clientX, y: e.clientY, vx: 0, vy: 0, isLost: false, lostAt: 0, alpha: 0, conf: 0.96, confAt: 0, trail: [] };
+      this.track = { id: ++this.ids, x: x, y: y, vx: 0, vy: 0, isLost: false, lostAt: 0, alpha: 0, conf: 0.96, confAt: 0, trail: [] };
     }
     this.track.isLost = false;
-    this.aim = { x: e.clientX, y: e.clientY };
+    this.aim = { x: x, y: y };
     this.run();
   }
   lose() {
