@@ -182,6 +182,7 @@ section+section{border-top:1px solid var(--line)}
 @media (max-width:639px){:root{--wide:none;--secPad:72px}.ch-head{grid-template-columns:1fr}.ch-n{display:flex;align-items:baseline;gap:10px;font-size:64px;margin-bottom:16px}.ch-n small{margin:0}
 .box-feeds{aspect-ratio:8/7}.box-frames{aspect-ratio:3/4}.box-mem{aspect-ratio:4/5}.box-gpu{aspect-ratio:5/7}.box-deploy{aspect-ratio:4/5}.box-space{aspect-ratio:1/1}.box-qubit{aspect-ratio:1/1}}
 @media (max-width:519px){.box-gpu{aspect-ratio:4/9}}
+@media (max-width:699px){:root{--muted:#A9AEB4;--line:#3A3F46}[data-at=ch-01]{--tint:rgba(143,179,255,.18)}[data-at=ch-02]{--tint:rgba(255,181,71,.15)}[data-at=ch-03]{--tint:rgba(127,211,155,.15)}[data-at=ch-04]{--tint:rgba(180,166,255,.18)}[data-at=ch-05]{--tint:rgba(255,142,94,.17)}[data-at=ch-06]{--tint:rgba(111,214,207,.15)}[data-at=quantum]{--tint:rgba(197,155,255,.16)}.seg{background:rgba(236,233,228,.06)}.fig figcaption,.note{font-size:14px}}
 </style>
 </head>
 <body>
@@ -396,7 +397,7 @@ section+section{border-top:1px solid var(--line)}
 </main>
 
 <script>
-const COL = { bg: '#0F1012', panel: '#17191C', fg: '#ECE9E4', muted: '#8F949A', line: '#2A2D31', dim: '#4A4E54', warm: '#FFB547', hot: '#FF8E5E', good: '#7FD39B', bad: '#FF5B4F', blue: '#8FB3FF' };
+const COL = { bg: '#0F1012', panel: '#17191C', fg: '#ECE9E4', muted: '#8F949A', line: '#2A2D31', dim: '#4A4E54', warm: '#FFB547', hot: '#FF8E5E', good: '#7FD39B', bad: '#FF5B4F', blue: '#8FB3FF', idle: '#5A5F66' };
 const FONT = 'Instrument Sans, system-ui, sans-serif';
 const MACH = [
   { name: 'DGX station', spec: '4× V100 GPUs, 32 GB each (Volta, 2017)',
@@ -415,7 +416,7 @@ const MACH = [
 const QCAP = (coarse) => 'How a quantum SVM draws its boundary, as an illustration: each point becomes a qubit state, the kernel is the overlap between two states, so the boundary is a flat cut through the sphere. It\'s the kernel trick with a qubit as the feature space. Real feature maps use more qubits and can\'t be drawn. ' + (coarse ? 'Drag' : 'Move') + ' across it to turn it.';
 const GPU_ON = 80, GPU_OFF = [9, 26, 45, 70], GPU_PREP = 1, GPU_READ = 0.5, GPU_WORD = 0.16, GPU_WORDS = 18;
 const GPU_ARRIVE = 0.5, GPU_QUEUE = 12, GPU_LANES = 4, GPU_ROOM = 15, GPU_RUN = 45, GPU_REST = 3, GPU_DT = 0.05;
-const GPU_GREY = '#5A5F66', GPU_KV = 'rgba(255,181,71,0.75)', GPU_WASTE = 'rgba(255,91,79,0.55)';
+const GPU_KV = 'rgba(255,181,71,0.75)', GPU_WASTE = 'rgba(255,91,79,0.55)';
 const GPU_CAMS = [[10, 90], [70, 90], [10, 142], [70, 142]], GPU_ROW2 = [513, 196];
 
 /** The lowest index below n that no item in list holds under key, so a clip keeps its place while others leave. */
@@ -451,9 +452,14 @@ function hatch(c, x, y, w, h, gap, col, lw) {
 const CAM_LOOP_S = 34;
 const LOITER_S = 15;
 
+/** Canvas font string; on phones, text under 11px is drawn at 11px and regular weight at 500. */
+function font(size, w) {
+  const isTiny = PHONE.matches && size <= 11, weight = w || 400;
+  return (isTiny ? Math.max(500, weight) : weight) + ' ' + (isTiny ? 11 : size) + 'px ' + FONT;
+}
 function txt(c, s, x, y, size, color, o) {
   o = o || {};
-  c.font = (o.w || 400) + ' ' + size + 'px ' + FONT; c.fillStyle = color;
+  c.font = font(size, o.w); c.fillStyle = color;
   c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'alphabetic'; c.fillText(s, x, y);
 }
 function ket(c, s, x, y, size, col) {
@@ -462,7 +468,7 @@ function ket(c, s, x, y, size, col) {
   c.strokeStyle = col; c.lineWidth = Math.max(1.2, size * 0.08); c.lineCap = 'round'; c.lineJoin = 'round';
   c.beginPath(); c.moveTo(x + w, y - size * 0.8); c.lineTo(x + w + size * 0.26, y - size * 0.34); c.lineTo(x + w, y + size * 0.12); c.stroke();
 }
-function tw(c, s, size, w) { c.font = (w || 400) + ' ' + size + 'px ' + FONT; return c.measureText(s).width; }
+function tw(c, s, size, w) { c.font = font(size, w); return c.measureText(s).width; }
 function wrap(c, s, x, y, maxW, size, lh, color) {
   c.font = '400 ' + size + 'px ' + FONT; c.fillStyle = color; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   let line = '', yy = y;
@@ -491,9 +497,27 @@ function chip(c, s, x, y, align) {
 }
 
 const HEAT_STOPS = [[0, 14, 12, 34], [0.22, 70, 24, 112], [0.42, 160, 38, 98], [0.6, 228, 78, 52], [0.78, 255, 152, 44], [0.92, 255, 214, 120], [1, 255, 248, 228]];
-const VISIBLE = { skyTop: '#2A3036', skyBot: '#1E2226', bld: '#383E45', win: '#2C3137', lit: '#A39B7C', ground: '#2D3135', path: '#363B40', post: '#1B1E21', lamp: '#F2EBD0', pool: 'rgba(242,235,208,0.12)', skin: '#A88B73', legs: '#25292D' };
+const VISIBLE = { skyTop: '#2A3036', skyBot: '#1E2226', bld: '#383E45', win: '#2C3137', lit: '#A39B7C', ground: '#2D3135', path: '#363B40', post: '#1B1E21', lamp: '#F2EBD0', pool: 'rgba(242,235,208,0.12)', skin: '#A88B73', legs: '#25292D', grid: '#41474D' };
 const THERMAL = { skyTop: '#0E0E0E', skyBot: '#1A1A1A', bld: '#3C3C3C', win: '#2E2E2E', lit: '#6E6E6E', ground: '#2C2C2C', path: '#333333', post: '#262626', lamp: '#F5F5F5', pool: 'rgba(255,255,255,0.10)', skin: '#F0F0F0', legs: '#B4B4B4', body: '#CFCFCF' };
 const CLOTH = ['#5D6B7D', '#7A6656', '#56685A', '#6E5F76', '#8A7A5A'];
+
+/**
+ * Phones show the page smaller and dimmer than a monitor and crush dark greys into black, so below
+ * 700px the figures use these lifted colours: lighter greys, a dusk scene in place of night, and
+ * brighter clothes so people stand out from the ground.
+ */
+const PHONE = matchMedia('(max-width: 699px)');
+const PHONE_COL = { muted: '#A9AEB4', line: '#3A3F46', dim: '#6C7178', idle: '#737980' };
+const PHONE_VISIBLE = { skyTop: '#3A4452', skyBot: '#2A3039', bld: '#4D5560', win: '#394049', lit: '#CDBF8F', ground: '#3B4148', path: '#4A5159', post: '#24282C', skin: '#BC9D82', legs: '#2F343A', grid: '#5A616A' };
+const PHONE_CLOTH = ['#7488A6', '#9A7A62', '#6C8A66', '#8C76A2', '#AC9464'];
+const DESK = { col: { ...COL }, visible: { ...VISIBLE }, cloth: CLOTH.slice() };
+
+/** Swaps the shared figure palettes in place, so every figure draws with the phone or desktop set. */
+function usePalette(isPhone) {
+  Object.assign(COL, DESK.col, isPhone ? PHONE_COL : {});
+  Object.assign(VISIBLE, DESK.visible, isPhone ? PHONE_VISIBLE : {});
+  CLOTH.splice(0, CLOTH.length, ...(isPhone ? PHONE_CLOTH : DESK.cloth));
+}
 const PATCH = 8;
 
 /** RGB triple for v in [0, 1] on the ironbow scale, used only for heat and for model attention. */
@@ -1346,7 +1370,7 @@ class Viz extends Pointer {
       c.fillStyle = '#202328'; c.fillRect(k.x, k.y, k.w, k.h);
       for (let lev = 0; lev < 8; lev++) {
         const y = k.y + k.h - 4 - (lev + 1) * sh - lev * 2, x = k.x + 4, w = k.w - 8;
-        if (lev < 4) { c.fillStyle = GPU_GREY; c.fillRect(x, y, w, sh); continue; }
+        if (lev < 4) { c.fillStyle = COL.idle; c.fillRect(x, y, w, sh); continue; }
         const f = Math.max(0, Math.min(1, use.mem - ((lev - 4) * 4 + si)));
         c.fillStyle = '#17191C'; c.fillRect(x, y, w, sh);
         c.strokeStyle = '#3A3E44'; c.lineWidth = px; c.strokeRect(x, y, w, sh);
@@ -1358,7 +1382,7 @@ class Viz extends Pointer {
   gpuKey() {
     return [
       ['80 SMs, where the maths happens', [['fill', COL.blue, 'reading a clip'], ['fill', COL.warm, 'writing an answer'], ['hatch', '', 'idle: wasted']]],
-      ['32 GB of memory in four stacks', [['fill', GPU_GREY, 'the model, 16 GB'], ['fill', GPU_KV, 'answers in progress'], ['line', '', 'free']]]
+      ['32 GB of memory in four stacks', [['fill', COL.idle, 'the model, 16 GB'], ['fill', GPU_KV, 'answers in progress'], ['line', '', 'free']]]
     ];
   }
 
@@ -1439,15 +1463,17 @@ class Viz extends Pointer {
     this.gpuChartEnds(c, ends, x1 + 10, top, bot, mode, small);
   }
 
-  /** Labels each line at the chart's right edge, pushed apart so the two never overlap. */
+  /** Labels each line at the chart's right edge, pushed apart and kept above the time axis labels. */
   gpuChartEnds(c, ends, x, top, bot, mode, small) {
     ends.sort((a, b) => a.y - b.y);
     if (ends.length === 2 && ends[1].y - ends[0].y < 30) {
       const mid = (ends[0].y + ends[1].y) / 2;
       ends[0].y = mid - 15; ends[1].y = mid + 15;
     }
+    const over = ends[ends.length - 1].y - (bot - 12);
+    if (over > 0) ends.forEach((e) => { e.y -= over; });
     ends.forEach((e) => {
-      const y = Math.max(top + 4, Math.min(bot + 2, e.y));
+      const y = Math.max(top + 4, e.y);
       c.globalAlpha = e.m === mode ? 1 : 0.6;
       txt(c, e.m ? 'With vLLM' : 'Without vLLM', x, y - 2, small ? 10 : 11, COL.muted);
       txt(c, Math.round(e.s) + ' s', x, y + 12, 13, e.m ? COL.good : COL.bad, { w: 600 });
@@ -1548,7 +1574,7 @@ class Viz extends Pointer {
     const P = (X, z) => ({ x: cx + F * X / z, y: yh + F * hc / z });
     x.fillStyle = VISIBLE.skyBot; x.fillRect(0, 0, bw, yh);
     x.fillStyle = VISIBLE.ground; x.fillRect(0, yh, bw, bh - yh);
-    x.strokeStyle = '#41474D'; x.lineWidth = 1;
+    x.strokeStyle = VISIBLE.grid; x.lineWidth = 1;
     [3, 4, 5, 6.5, 8, 10, 13, 17, 23, 32].forEach((z) => { const a = P(-60, z), e = P(60, z); x.beginPath(); x.moveTo(a.x, Math.round(a.y) + 0.5); x.lineTo(e.x, Math.round(e.y) + 0.5); x.stroke(); });
     for (let X = -14; X <= 14; X += 2) { const a = P(X, 3), e = P(X, 200); x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(e.x, e.y); x.stroke(); }
     const pa = P(-1, Z), pb = P(1, Z), ph = F * 1.7 / Z;
@@ -1915,6 +1941,8 @@ class Site {
     this.reduce = mq.matches;
     if (mq.addEventListener) mq.addEventListener('change', (e) => { this.reduce = e.matches; this.loop(); });
     this.state.coarse = window.matchMedia('(pointer: coarse)').matches;
+    usePalette(PHONE.matches);
+    PHONE.addEventListener('change', (e) => { usePalette(e.matches); this.all().forEach((f) => { f.dirty = true; }); this.loop(); });
     this.reading = new Reading(() => this.reduce);
     const bd = document.querySelector('.backdrop');
     if (bd) new Backdrop(bd, () => this.reduce).start();
