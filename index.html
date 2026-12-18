@@ -178,7 +178,7 @@ section+section{border-top:1px solid var(--line)}
 @media (min-width:900px) and (min-height:720px){.ch-row>.fig{position:sticky;top:84px}}
 @media (min-width:900px){.ch-flip .ch-row{flex-direction:row-reverse}.ch-wide .ch-row{flex-direction:column;gap:36px}.ch-wide .ch-row>.fig{position:static;flex:none;width:var(--vw,100vw);margin-left:calc(50% - var(--vw,100vw) / 2)}.ch-wide .box-wipe{aspect-ratio:21/9}.ch-wide .fig>figcaption{margin:0 calc((var(--vw,100vw) - min(var(--vw,100vw),1240px)) / 2 + var(--padX))}.ch-wide .ch-text{flex:none;width:100%;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px 72px;align-content:start}.ch-wide .ch-text>p{grid-row:1 / span 3}}
 @media (max-width:899px){:root{--chGap:96px}.ch-row{flex-direction:column;gap:28px}.ch-row>.fig,.ch-text{flex:none;width:100%}}
-@media (max-width:699px){.hero{height:auto;min-height:0}.hero>.hero-feed{position:relative;aspect-ratio:4/5}.hero-scrim{display:none}.hero-inner{position:static;padding-top:28px;padding-bottom:56px}.hero-report{position:absolute;left:var(--padX);right:var(--padX);top:calc(var(--vw,100vw) * 1.25 - 14px);transform:translateY(-100%);width:auto;padding:10px 12px 10px 14px;background:rgba(15,16,18,.8)}.cam-out-text{font-size:15px}}
+@media (max-width:699px){.hero{height:auto;min-height:0}.hero>.hero-feed{position:relative;height:calc(100vh - 56px);height:calc(100svh - 56px);min-height:520px;max-height:780px;margin-bottom:-200px}.hero-scrim{display:block;bottom:auto;height:calc(100vh - 56px);height:calc(100svh - 56px);min-height:520px;max-height:780px;background:linear-gradient(180deg,rgba(15,16,18,.55) 0%,rgba(15,16,18,0) 22%,rgba(15,16,18,0) 58%,rgba(15,16,18,.72) 78%,rgba(15,16,18,.97) 100%)}.hero-inner{position:static;padding-top:0;padding-bottom:48px}.hero-inner>div:first-child{position:relative}.hero-name{font-size:clamp(48px,14vw,64px)}.hero-report{position:absolute;left:var(--padX);top:46px;width:min(58%,240px);padding:8px 10px 8px 12px;background:rgba(15,16,18,.74)}.cam-out-label,.hero-hint{font-size:12px}.cam-out-text{font-size:14px}}
 @media (max-width:639px){:root{--wide:none;--secPad:72px}.ch-head{grid-template-columns:1fr}.ch-n{display:flex;align-items:baseline;gap:10px;font-size:64px;margin-bottom:16px}.ch-n small{margin:0}
 .box-feeds{aspect-ratio:8/7}.box-frames{aspect-ratio:3/4}.box-mem{aspect-ratio:4/5}.box-gpu{aspect-ratio:5/7}.box-deploy{aspect-ratio:4/5}.box-space{aspect-ratio:1/1}.box-qubit{aspect-ratio:1/1}}
 @media (max-width:519px){.box-gpu{aspect-ratio:4/9}}
@@ -700,13 +700,14 @@ class Viz extends Pointer {
    * The hero feed, cut into the patches a vision transformer reads. Patches over people light up
    * with attention; the person who stops by the gate heats up until flagged after LOITER_S seconds.
    * The pointer shows its patches in thermal (a finger's lens sits just above it, so the finger does not
-   * hide it), a tap pins the nearest person, and the model's report streams into the cam-say element.
+   * hide it; on a touch screen with no finger down, a lens sweeps across on its own), a tap pins the
+   * nearest person, and the model's report streams into the cam-say element.
    */
   cam(c, W, H, t, dt) {
     const T = this.host.reduce ? 21 : t, s = Math.max(3, Math.min(7, Math.round(W / 190))), bw = Math.ceil(W / s), bh = Math.ceil(H / s);
     if (!this.sen) { this.sen = new Sensor(); this.att = []; }
     this.sen.size(bw, bh);
-    const L = { ground: 0.52, blds: [[0.02, 0.24, 0.1], [0.3, 0.11, 0.26]], gate: [0.6, 0.88], lamp: 0.5 }, gy = bh * L.ground, ph = bh * 0.25;
+    const isTall = H > W * 1.25, L = { ground: isTall ? 0.6 : 0.52, blds: [[0.02, 0.24, 0.1], [0.3, 0.11, 0.26]], gate: [0.6, 0.88], lamp: 0.5 }, gy = bh * L.ground, ph = bh * (isTall ? 0.21 : 0.25);
     const people = [[0.05, 1, 0, 0.06], [0.04, -1, 0.45, 0.12], [0.065, 1, 0.8, 0.02]].map(([v, d, o, dep], i) => {
       const u = ((T * v + o) % 1.3) - 0.15;
       return { x: bw * (d > 0 ? u : 1 - u), y: gy + bh * dep * 0.5, h: ph * (1 + dep), dir: d, ph: T * 6 + i * 2, cloth: CLOTH[i] };
@@ -736,8 +737,9 @@ class Viz extends Pointer {
     const rate = this.host.reduce ? 1 : Math.min(1, (dt || 0.016) * 4);
     for (let i = 0; i < n; i++) this.att[i] += (target[i] - this.att[i]) * rate;
 
-    const lensR = cell * 2.4, m = this.mouse && (this.mouse.isTouch ? { x: this.mouse.x, y: this.mouse.y - lensR * 1.2 } : this.mouse);
-    if (m && this.host.reading) this.host.reading.tally.lens = true;
+    const f = this.mouse, isSweep = !f && this.host.state.coarse, lensR = cell * (isSweep ? 3 : 2.4);
+    const m = isSweep ? { x: W * (0.5 + 0.42 * Math.sin(T * 0.5)), y: (gy - ph * 0.5) * s } : f && f.isTouch ? { x: f.x, y: f.y - lensR * 1.2 } : f;
+    if (f && this.host.reading) this.host.reading.tally.lens = true;
     c.lineWidth = 1;
     for (let r = 0; r < rows; r++) {
       for (let q = 0; q < cols; q++) {
