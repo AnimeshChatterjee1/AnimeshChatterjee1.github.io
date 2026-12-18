@@ -182,7 +182,7 @@ section+section{border-top:1px solid var(--line)}
 @media (max-width:639px){:root{--wide:none;--secPad:72px}.ch-head{grid-template-columns:1fr}.ch-n{display:flex;align-items:baseline;gap:10px;font-size:64px;margin-bottom:16px}.ch-n small{margin:0}
 .box-feeds{aspect-ratio:8/7}.box-frames{aspect-ratio:3/4}.box-mem{aspect-ratio:4/5}.box-gpu{aspect-ratio:5/7}.box-deploy{aspect-ratio:4/5}.box-space{aspect-ratio:1/1}.box-qubit{aspect-ratio:1/1}}
 @media (max-width:519px){.box-gpu{aspect-ratio:4/9}}
-@media (max-width:699px){:root{--muted:#A9AEB4;--line:#3A3F46}[data-at=ch-01]{--tint:rgba(143,179,255,.18)}[data-at=ch-02]{--tint:rgba(255,181,71,.15)}[data-at=ch-03]{--tint:rgba(127,211,155,.15)}[data-at=ch-04]{--tint:rgba(180,166,255,.18)}[data-at=ch-05]{--tint:rgba(255,142,94,.17)}[data-at=ch-06]{--tint:rgba(111,214,207,.15)}[data-at=quantum]{--tint:rgba(197,155,255,.16)}.seg{background:rgba(236,233,228,.06)}.fig figcaption,.note{font-size:14px}}
+@media (max-width:699px){:root{--muted:#A9AEB4;--line:#3A3F46}[data-at=ch-01]{--tint:rgba(143,179,255,.18)}[data-at=ch-02]{--tint:rgba(255,181,71,.15)}[data-at=ch-03]{--tint:rgba(127,211,155,.15)}[data-at=ch-04]{--tint:rgba(180,166,255,.18)}[data-at=ch-05]{--tint:rgba(255,142,94,.17)}[data-at=ch-06]{--tint:rgba(111,214,207,.15)}[data-at=quantum]{--tint:rgba(197,155,255,.16)}.seg{background:rgba(236,233,228,.06)}.fig figcaption,.note{font-size:14px}[data-at=""]{--tint:rgba(255,181,71,.14)}.bd-cool{background:radial-gradient(150% 60% at 0% 0%,rgba(84,112,142,.32),rgba(84,112,142,0) 70%)}.bd-warm{background:radial-gradient(140% 55% at 100% 100%,rgba(255,142,70,.17),rgba(255,142,70,0) 70%)}.intro-after{color:var(--fg)}.toc li:nth-child(1){--ch:#8FB3FF}.toc li:nth-child(2){--ch:#FFB547}.toc li:nth-child(3){--ch:#7FD39B}.toc li:nth-child(4){--ch:#B4A6FF}.toc li:nth-child(5){--ch:#FF8E5E}.toc li:nth-child(6){--ch:#6FD6CF}.toc li .toc-n,.toc a.is-read .toc-n{color:var(--ch);font-weight:600}.toc a{padding-left:14px;box-shadow:inset 3px 0 0 var(--ch)}}
 </style>
 </head>
 <body>
@@ -397,7 +397,7 @@ section+section{border-top:1px solid var(--line)}
 </main>
 
 <script>
-const COL = { bg: '#0F1012', panel: '#17191C', fg: '#ECE9E4', muted: '#8F949A', line: '#2A2D31', dim: '#4A4E54', warm: '#FFB547', hot: '#FF8E5E', good: '#7FD39B', bad: '#FF5B4F', blue: '#8FB3FF', idle: '#5A5F66' };
+const COL = { bg: '#0F1012', panel: '#17191C', fg: '#ECE9E4', muted: '#8F949A', line: '#2A2D31', dim: '#4A4E54', warm: '#FFB547', hot: '#FF8E5E', good: '#7FD39B', bad: '#FF5B4F', blue: '#8FB3FF', idle: '#5A5F66', veil: 'rgba(15,16,18,0.45)', tag: 'rgba(236,233,228,0.7)' };
 const FONT = 'Instrument Sans, system-ui, sans-serif';
 const MACH = [
   { name: 'DGX station', spec: '4× V100 GPUs, 32 GB each (Volta, 2017)',
@@ -507,7 +507,7 @@ const CLOTH = ['#5D6B7D', '#7A6656', '#56685A', '#6E5F76', '#8A7A5A'];
  * brighter clothes so people stand out from the ground.
  */
 const PHONE = matchMedia('(max-width: 699px)');
-const PHONE_COL = { muted: '#A9AEB4', line: '#3A3F46', dim: '#6C7178', idle: '#737980' };
+const PHONE_COL = { muted: '#A9AEB4', line: '#3A3F46', dim: '#6C7178', idle: '#737980', veil: 'rgba(15,16,18,0.16)', tag: '#ECE9E4' };
 const PHONE_VISIBLE = { skyTop: '#3A4452', skyBot: '#2A3039', bld: '#4D5560', win: '#394049', lit: '#CDBF8F', ground: '#3B4148', path: '#4A5159', post: '#24282C', skin: '#BC9D82', legs: '#2F343A', grid: '#5A616A' };
 const PHONE_CLOTH = ['#7488A6', '#9A7A62', '#6C8A66', '#8C76A2', '#AC9464'];
 const DESK = { col: { ...COL }, visible: { ...VISIBLE }, cloth: CLOTH.slice() };
@@ -868,8 +868,8 @@ class Viz extends Pointer {
         c.strokeStyle = COL.warm; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2);
         osd(c, this.guard !== undefined ? 'you' : 'seen', x + 7, y + fs + 5, fs, COL.warm);
       } else if (!isEv) {
-        c.fillStyle = hov ? 'rgba(15,16,18,0.12)' : 'rgba(15,16,18,0.45)'; c.fillRect(x, y, w, h);
-        if (w > 90) osd(c, 'CAM ' + (i < 9 ? '0' : '') + (i + 1), x + 7, y + fs + 5, fs, 'rgba(236,233,228,0.7)');
+        c.fillStyle = hov ? 'rgba(15,16,18,0.12)' : COL.veil; c.fillRect(x, y, w, h);
+        if (w > 90) osd(c, 'CAM ' + (i < 9 ? '0' : '') + (i + 1), x + 7, y + fs + 5, fs, COL.tag);
       }
       if (isEv) {
         const caught = i === watched, a = Math.max(0, 1 - evPh / 0.85);
