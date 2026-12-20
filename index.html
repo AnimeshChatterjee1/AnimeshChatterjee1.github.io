@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Animesh Chatterjee, vision-language models and edge AI</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Animesh Chatterjee: vision-language models that understand video, made small and fast enough to run from servers down to 8 GB edge boards.">
+<meta name="description" content="Animesh Chatterjee: vision-language models that understand video, made small and fast enough to run from lab servers down to edge boards with 8 GB of memory shared by the CPU and GPU.">
 <meta name="theme-color" content="#0F1012">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230F1012'/%3E%3Crect x='18' y='13' width='28' height='38' fill='none' stroke='%23FFB547' stroke-width='5'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
@@ -194,9 +194,9 @@ section+section{border-top:1px solid var(--line)}
 <span class="top-where" aria-hidden="true"></span>
 <nav aria-label="Sections" class="top-nav">
 <a href="#work">Work</a>
-<a href="#about">About</a>
+<a href="#about" class="wide-only">About</a>
 <a href="#contact">Contact</a>
-<a href="Animesh_Chatterjee_Resume.pdf" class="wide-only">Résumé</a>
+<a href="Animesh_Chatterjee_Resume.pdf">Résumé</a>
 <span class="top-clock"><span data-time>--:--</span>&#160;in Chandigarh</span>
 </nav>
 </header>
@@ -210,7 +210,7 @@ section+section{border-top:1px solid var(--line)}
 <div>
 <h1 class="hero-name">Animesh Chatterjee</h1>
 <p class="hero-lede">I make vision-language models smarter, smaller and faster.</p>
-<p class="hero-sub">Project Associate at CSIR-CSIO, Chandigarh. I build AI that understands camera footage, then shrink and speed it up until it runs on anything from a lab server to an 8 GB board beside the camera.</p>
+<p class="hero-sub">Project Associate at CSIR-CSIO, Chandigarh. I build AI that understands camera footage, then shrink and speed it up until it runs on anything from a lab server to a small board beside the camera with 8 GB of memory shared by its CPU and GPU.</p>
 </div>
 <div class="hero-report">
 <span class="cam-out-label">What the model reports</span>
@@ -226,7 +226,7 @@ section+section{border-top:1px solid var(--line)}
 <figure class="fig"><div class="box box-feeds"><canvas id="cv-feeds" aria-hidden="true"></canvas></div><figcaption>An illustration: one guard, twelve feeds. The guard can look at one screen at a time (amber), so a fight on another (red) goes unseen. <span id="feeds-score">Click a feed to take the guard's chair.</span></figcaption></figure>
 <div class="intro-row">
 <p class="intro-after">So a model has to do the watching. My work is making that model understand what it sees, and run fast on the hardware next to the cameras. Each section below is one problem I ran into, and what I did about it.</p>
-<nav class="toc" aria-label="The six problems"><p class="toc-head"><span>Six problems, in the order I hit them</span><span><span id="toc-count">0</span> of 6 read</span></p><ol><li><a href="#ch-01"><span class="toc-n">01</span><span>One frame can't tell a fight from a hug</span></a></li><li><a href="#ch-02"><span class="toc-n">02</span><span>The model needs 16 GB; the board has 8</span></a></li><li><a href="#ch-03"><span class="toc-n">03</span><span>Most of the GPU sits unused</span></a></li><li><a href="#ch-04"><span class="toc-n">04</span><span>Every machine needs its own model</span></a></li><li><a href="#ch-05"><span class="toc-n">05</span><span>No public footage from cameras like ours</span></a></li><li><a href="#ch-06"><span class="toc-n">06</span><span>Models guess how far apart people are</span></a></li></ol></nav>
+<nav class="toc" aria-label="The six problems"><p class="toc-head"><span>Six problems, each one leading to the next</span><span><span id="toc-count">0</span> of 6 read</span></p><ol><li><a href="#ch-01"><span class="toc-n">01</span><span>One frame can't tell a fight from a hug</span></a></li><li><a href="#ch-02"><span class="toc-n">02</span><span>The model needs 16 GB of GPU memory; the GPUs beside our cameras have 8</span></a></li><li><a href="#ch-03"><span class="toc-n">03</span><span>Most of the GPU sits unused</span></a></li><li><a href="#ch-04"><span class="toc-n">04</span><span>Every machine needs its own model</span></a></li><li><a href="#ch-05"><span class="toc-n">05</span><span>No public footage from cameras like ours</span></a></li><li><a href="#ch-06"><span class="toc-n">06</span><span>Models guess how far apart people are</span></a></li></ol></nav>
 </div>
 </div>
 </section>
@@ -237,52 +237,52 @@ section+section{border-top:1px solid var(--line)}
 
 <article id="ch-01" class="ch">
 <div class="ch-head"><p class="ch-n">1<small> of 6</small></p><div><div class="ch-meta"><span>Video understanding, 2026</span></div>
-<h3 class="ch-title">One frame can't tell a fight from a hug.</h3><p class="ch-result"><span class="ch-result-k">Result</span> The model now reads 10-frame clips, and look-alike actions each get their own follow-up questions. A journal paper is in preparation.</p></div></div>
+<h3 class="ch-title">One frame can't tell a fight from a hug.</h3><p class="ch-result"><span class="ch-result-k">Result</span> The model now reads short clips, and look-alike actions each get their own follow-up questions. A journal paper is in preparation.</p></div></div>
 <div class="ch-row">
-<figure class="fig"><div class="box box-frames"><canvas id="cv-frames" aria-hidden="true"></canvas></div><div role="group" aria-label="How many frames the model sees" class="controls"><button type="button" class="seg" data-k="frames" data-i="0" aria-pressed="true">1 frame</button><button type="button" class="seg" data-k="frames" data-i="1" aria-pressed="false">10 frames</button></div><figcaption>An illustration: the same moment, seen as one frame and as ten.</figcaption></figure>
+<figure class="fig"><div class="box box-frames"><canvas id="cv-frames" aria-hidden="true"></canvas></div><div role="group" aria-label="How many frames the model sees" class="controls"><button type="button" class="seg" data-k="frames" data-i="0" aria-pressed="true">One frame</button><button type="button" class="seg" data-k="frames" data-i="1" aria-pressed="false">A short clip</button></div><figcaption>An illustration: the same moment, seen as one frame and as a short clip.</figcaption></figure>
 <div class="ch-text">
-<p>I moved our vision-language model, Qwen3-VL, from single frames to 10-frame clips, and rewrote its prompts so that actions that look alike, like a fight and a hug, each get their own follow-up questions. The prompting follows a method called ASK-HINT. I'm now writing it up as a journal paper.</p>
+<p>In my research pipeline for spotting crimes in CCTV footage, tested on UCF-Crime (a standard public set of crime videos), I moved our vision-language model, Qwen3-VL (an AI that looks at video and answers in words), from single frames to short clips, and rewrote its prompts so that actions that look alike, like a fight and a hug, each get their own follow-up questions. The prompting follows a method called ASK-HINT. I'm now writing it up as a journal paper.</p>
 <ul class="tags"><li>Qwen3-VL</li><li>BoT-SORT</li><li>Prompting</li><li>Journal paper in preparation</li></ul>
 </div>
 </div>
-<p class="bridge">Reading ten frames takes a big model. Too big for the hardware that sits next to a camera.</p>
+<p class="bridge">Clips let the model tell a fight from a hug, but a model that reads whole clips is large, and the plan was to run it on a small computer beside each camera.</p>
 </article>
 
 <article id="ch-02" class="ch ch-flip">
 <div class="ch-head"><p class="ch-n">2<small> of 6</small></p><div><div class="ch-meta"><span>Model optimization, 2026</span></div>
-<h3 class="ch-title ch-title-long">The model needs 16 GB of memory just to load. The small computer next to the camera has 8.</h3><p class="ch-result"><span class="ch-result-k">Result</span> 4-bit Qwen3-VL from 2B to 8B: 1.28× faster, with 96.8% of its answers unchanged.</p></div></div>
+<h3 class="ch-title ch-title-long">The model needs 16 GB of GPU memory just to load. The GPUs we can put beside a camera have 8.</h3><p class="ch-result"><span class="ch-result-k">Result</span> Every model size from 2B to 8B now runs at 4 bits. At 8B it's 1.28× faster, and 96.8% of its answers are unchanged.</p></div></div>
 <div class="ch-row">
-<figure class="fig"><div class="box box-mem"><canvas id="cv-mem" aria-hidden="true"></canvas></div><div role="group" aria-label="Precision of the weights" class="controls"><button type="button" class="seg" data-k="mem" data-i="0" aria-pressed="true">16-bit</button><button type="button" class="seg" data-k="mem" data-i="1" aria-pressed="false">8-bit</button><button type="button" class="seg" data-k="mem" data-i="2" aria-pressed="false">4-bit</button></div><figcaption>Each cell in the bar is a quarter of a gigabyte. The bar counts the weights only; running the model needs more memory on top. Fewer bits per weight means fewer values a weight can take, so every weight is rounded to the nearest one. At 4 bits there are only 16, and nearby weights end up stored as the same number.</figcaption></figure>
+<figure class="fig"><div class="box box-mem"><canvas id="cv-mem" aria-hidden="true"></canvas></div><div role="group" aria-label="Precision of the weights" class="controls"><button type="button" class="seg" data-k="mem" data-i="0" aria-pressed="true">16-bit</button><button type="button" class="seg" data-k="mem" data-i="1" aria-pressed="false">8-bit</button><button type="button" class="seg" data-k="mem" data-i="2" aria-pressed="false">4-bit</button></div><figcaption>Each cell in the bar is a quarter of a gigabyte. The bar counts the weights only; running the model needs more GPU memory on top. Fewer bits per weight means fewer values a weight can take, so every weight is rounded to the nearest one. At 4 bits there are only 16, and nearby weights end up stored as the same number.</figcaption></figure>
 <div class="ch-text">
 <p>I quantized Qwen3-VL from 16 bits per weight down to 4 with AWQ, for every size from 2 billion parameters (2B) up to 8 billion (8B). AWQ looks at sample images to find the weights that matter most and keeps those precise, so I calibrated it on CCTV frames instead of generic photos.</p>
 <div class="stats"><div class="stat"><span class="stat-num">1.28×</span><span class="stat-label">faster than the full-precision model</span></div><div class="stat"><span class="stat-num">96.8%</span><span class="stat-label">of its answers matched the full-precision model's</span></div></div>
 <ul class="tags"><li>AWQ</li><li>llmcompressor</li><li>Qwen3-VL</li></ul>
 </div>
 </div>
-<p class="bridge">Fitting in memory isn't the same as being fast. A camera doesn't wait for the model to catch up.</p>
+<p class="bridge">With the model shrunk to 4 bits, it finally loaded into the A1000's 8 GB of GPU memory. The next question was whether it could answer fast enough to keep up with a live camera.</p>
 </article>
 
 <article id="ch-03" class="ch">
 <div class="ch-head"><p class="ch-n">3<small> of 6</small></p><div><div class="ch-meta"><span>Inference, 2026</span></div>
-<h3 class="ch-title">Even when the model fits, most of the GPU sits unused.</h3><p class="ch-result"><span class="ch-result-k">Result</span> 2.3× faster than the standard Hugging Face setup, and stable on an 8 GB card.</p></div></div>
+<h3 class="ch-title">Even when the model fits, most of the GPU sits unused.</h3><p class="ch-result"><span class="ch-result-k">Result</span> 2.3× faster than the standard Hugging Face setup, and stable on an A1000 with 8 GB of GPU memory.</p></div></div>
 <div class="ch-row">
-<figure class="fig"><div class="box box-gpu"><canvas id="cv-gpu" aria-hidden="true"></canvas></div><div role="group" aria-label="How requests are served" class="controls"><button type="button" class="seg" data-k="gpu" data-i="0" aria-pressed="true">Without vLLM</button><button type="button" class="seg" data-k="gpu" data-i="1" aria-pressed="false">With vLLM</button></div><figcaption><span>An illustration, not a measurement: a generic camera pipeline, not our production one. The GPU is one V100 from our DGX Station, with 80 working SMs (4 more are switched off at the factory) and 32 GB of memory in four stacks beside the chip. Answer memory is the KV cache. The run starts over every 45 seconds.</span></figcaption></figure>
+<figure class="fig"><div class="box box-gpu"><canvas id="cv-gpu" aria-hidden="true"></canvas></div><div role="group" aria-label="How requests are served" class="controls"><button type="button" class="seg" data-k="gpu" data-i="0" aria-pressed="true">Without vLLM</button><button type="button" class="seg" data-k="gpu" data-i="1" aria-pressed="false">With vLLM</button></div><figcaption><span>An illustration, not a measurement: a generic camera pipeline, not our production one. The GPU drawn is one V100 from our lab server, with 80 compute units and 32 GB of GPU memory. “Answer memory” is the part of GPU memory the model fills while it writes an answer (the KV cache). The run starts over every 45 seconds.</span></figcaption></figure>
 <div class="ch-text">
-<p>Handled one image at a time, the GPU (the chip that runs the model) waits while each image is prepared, then barely works while the answer is generated token by token. I moved our inference to vLLM, which uses continuous batching (many requests share every step) and PagedAttention (memory handed out in small pieces), so the GPU stays busy. Getting it stable on an 8 GB card meant fixing:</p>
-<ul class="list"><li>FlashInfer errors that stopped the model running at all</li><li>Out-of-memory crashes from vLLM's default context length (max_model_len)</li><li>Out-of-memory crashes when several images arrived together</li><li>Number-format clashes (BF16 vs FP16) on the older V100 GPUs</li></ul>
-<div class="guess" id="guess"><p class="guess-q">Before you look: the small 8 GB card or the 32 GB server. Which ran the model faster?</p><div class="controls" role="group" aria-label="Your guess"><button type="button" class="seg" data-guess="0" aria-pressed="false">The server, easily</button><button type="button" class="seg" data-guess="1" aria-pressed="false">About even</button><button type="button" class="seg" data-guess="2" aria-pressed="false">The card, 2×</button><button type="button" class="seg" data-guess="3" aria-pressed="false">The card, 4×</button></div><button type="button" class="guess-skip">Skip, just show me</button><p class="guess-a" id="guess-a" aria-live="polite" hidden></p></div>
+<p>Handled one image at a time, the GPU (the chip that runs the model) waits while each image is prepared, then barely works while the answer is generated token by token. I moved our inference to vLLM, which uses continuous batching (many requests share every step) and PagedAttention (GPU memory handed out in small pieces), so the GPU stays busy. Getting it stable on my A1000, which has 8 GB of GPU memory, meant fixing:</p>
+<ul class="list"><li>FlashInfer errors that stopped the model running at all</li><li>GPU out-of-memory crashes from vLLM's default context length (max_model_len)</li><li>GPU out-of-memory crashes when several images arrived together</li><li>Number-format clashes (BF16 vs FP16) on the older V100 GPUs</li></ul>
+<div class="guess" id="guess"><p class="guess-q">Before you look, guess: which ran the model faster, the A1000 with 8 GB of GPU memory or the lab server's V100 with 32 GB?</p><div class="controls" role="group" aria-label="Your guess"><button type="button" class="seg" data-guess="0" aria-pressed="false">The server, easily</button><button type="button" class="seg" data-guess="1" aria-pressed="false">About even</button><button type="button" class="seg" data-guess="2" aria-pressed="false">The card, 2×</button><button type="button" class="seg" data-guess="3" aria-pressed="false">The card, 4×</button></div><button type="button" class="guess-skip">Skip, just show me</button><p class="guess-a" id="guess-a" aria-live="polite" hidden></p></div>
 <div class="bench">
 <div class="bench-head"><span class="list-title">Measured: seconds per image</span><span class="note">Qwen3-VL-2B, one frame at a time, on the same test set: 120 frames from each of 8 event types</span></div>
 <div class="bench-row" style="--w:100%;--c:var(--muted)"><div class="bench-line"><span>DGX station, V100<small>full precision (BF16), July</small></span><span class="bench-val">6.86 s</span></div><div class="bench-track"><div class="bench-fill"></div></div><span class="note">about 520 images an hour</span></div>
 <div class="bench-row" style="--w:24.9%;--c:#8FB3FF"><div class="bench-line"><span>RTX A1000<small>full precision (BF16), July</small></span><span class="bench-val">1.71 s</span></div><div class="bench-track"><div class="bench-fill"></div></div><span class="note">about 2,100 images an hour</span></div>
 <div class="bench-row" style="--w:13.9%;--c:var(--accent)"><div class="bench-line"><span>RTX A1000<small>4-bit AWQ + vLLM, August</small></span><span class="bench-val">0.95 s</span></div><div class="bench-track"><div class="bench-fill"></div></div><span class="note">about 3,770 images an hour</span></div>
-<p class="note">Before any of this, the small 8 GB A1000 was already 4× faster than the big 32 GB V100. It's a newer generation of chip (Ampere vs Volta), and it runs a newer CUDA version that the DGX station's driver can't.</p>
+<p class="note">Before any of this, the A1000, with 8 GB of GPU memory, was already 4× faster than the V100 with 32 GB. It's a newer generation of chip (Ampere vs Volta), and it runs a newer CUDA version that the DGX station's driver can't.</p>
 </div>
 <div class="stats"><div class="stat"><span class="stat-num">2.3×</span><span class="stat-label">faster with vLLM than with the standard Hugging Face setup</span></div></div>
 <ul class="tags"><li>vLLM</li><li>Batching</li><li>FlashInfer</li></ul>
 </div>
 </div>
-<p class="bridge">And the model doesn't live on one machine. Every machine breaks it in its own way.</p>
+<p class="bridge">vLLM kept the A1000's GPU busy, but the A1000 is only one of the four kinds of machine our models have to run on.</p>
 </article>
 
 <article id="ch-04" class="ch ch-flip">
@@ -291,26 +291,26 @@ section+section{border-top:1px solid var(--line)}
 <div class="ch-row">
 <figure class="fig"><div class="box box-deploy"><canvas id="cv-deploy" aria-hidden="true"></canvas></div><div role="group" aria-label="Machine" class="controls"><button type="button" class="seg" data-k="deploy" data-i="0" aria-pressed="true">DGX station</button><button type="button" class="seg" data-k="deploy" data-i="1" aria-pressed="false">A100</button><button type="button" class="seg" data-k="deploy" data-i="2" aria-pressed="false">RTX A1000</button><button type="button" class="seg" data-k="deploy" data-i="3" aria-pressed="false">Edge board</button></div><figcaption>Pick a machine and watch what the model has to become to run on it.</figcaption></figure>
 <div class="ch-text">
-<p>I've deployed our models on a DGX station (a shared lab server with four 32 GB V100 GPUs), an A100 HPC cluster, an 8 GB RTX A1000 and 8 GB edge boards. The hardware decides what the model becomes. The V100s have plenty of memory but are too old for BF16 and 4-bit kernels. The 8 GB cards support everything but run short of memory.</p>
+<p>I've deployed our models on a DGX station (a shared lab server with four V100 GPUs with 32 GB of GPU memory each), an A100 HPC cluster, an RTX A1000 with 8 GB of GPU memory, and edge boards whose CPU and GPU share 8 GB. The hardware decides what the model becomes. The V100s have plenty of GPU memory but are too old for BF16 and 4-bit kernels. The 8 GB machines support everything but run short of memory.</p>
 <ul class="tags"><li>DGX station</li><li>A100 HPC</li><li>RTX A1000</li><li>Edge boards</li></ul>
 </div>
 </div>
-<p class="bridge">Getting the model to run was the engineering. The bigger gap was data.</p>
+<p class="bridge">Once the model ran on every machine, the brief grew: instead of only spotting crimes, it now has to notice people loitering, crowds forming and objects being hidden.</p>
 </article>
 
 <article id="ch-05" class="ch ch-wide">
 <div class="ch-head"><p class="ch-n">5<small> of 6</small></p><div><div class="ch-meta"><span>Data, ongoing</span></div>
-<h3 class="ch-title ch-title-long">Public datasets have loitering, crowds and hidden objects. None of it was filmed on our cameras.</h3><p class="ch-result"><span class="ch-result-k">So far</span> An RGB and thermal rig on one mount, synced frame for frame, with about 300 takes planned.</p></div></div>
+<h3 class="ch-title ch-title-long">No public dataset has all three, filmed the way our cameras see.</h3><p class="ch-result"><span class="ch-result-k">So far</span> An RGB and thermal rig on one mount, synced frame for frame, with about 300 takes planned.</p></div></div>
 <div class="ch-row">
 <figure class="fig"><div class="box box-wipe"><canvas id="cv-wipe" aria-hidden="true"></canvas></div><figcaption id="wipe-cap">Move across to compare. Both cameras share one mount and one clock.</figcaption></figure>
 <div class="ch-text">
-<p>UCF-Crime, the public benchmark we started on, has none of the three. Other datasets do, but each uses different cameras and different definitions, and there isn't even an agreed definition of loitering. So we're filming all three on campus, on the same setup we'll deploy: an RGB GoPro and a FLIR thermal camera on one mount, synced frame for frame. We plan about 300 takes, annotated in CVAT.</p>
+<p>UCF-Crime, the public benchmark we started on, has none of the three. Other datasets do, but each uses different cameras and different definitions, and there isn't even an agreed definition of loitering. So we're filming all three on campus, on the same setup we'll deploy: an RGB GoPro and a FLIR thermal camera on one mount, synced frame for frame. The thermal camera sees body heat, so it still works at night. We plan about 300 takes, annotated in CVAT.</p>
 <span class="list-title">What ours adds</span>
 <ul class="list"><li>All three behaviours in one set, labelled one way</li><li>RGB and thermal video from one mount, synced frame for frame</li><li>Our own cameras and campus, the setup the model will run on</li></ul>
 <ul class="tags"><li>FLIR Boson</li><li>Multi-sensor sync</li><li>CVAT</li></ul>
 </div>
 </div>
-<p class="bridge">Loitering and crowding come down to space: where people stand, and how close they are.</p>
+<p class="bridge">Recording our own footage solves the data problem, but loitering and crowding are judged in metres, and the model only ever sees pixels.</p>
 </article>
 
 <article id="ch-06" class="ch ch-flip">
@@ -319,7 +319,7 @@ section+section{border-top:1px solid var(--line)}
 <div class="ch-row">
 <figure class="fig"><div class="box box-space"><canvas id="cv-space" aria-hidden="true"></canvas></div><div role="group" aria-label="How far from the camera" class="controls"><button type="button" class="seg" data-k="space" data-i="0" aria-pressed="true">Near</button><button type="button" class="seg" data-k="space" data-i="1" aria-pressed="false">Middle</button><button type="button" class="seg" data-k="space" data-i="2" aria-pressed="false">Far</button></div><figcaption>The same two metres at three distances, drawn at the resolution the model receives. It only gets the pixels.</figcaption></figure>
 <div class="ch-text">
-<p>On CSIR's spatio-geometric foundation model project, I'm fine-tuning open-source vision-language models (VLMs) so they can judge depth, distance and layout in CCTV footage.</p>
+<p>On CSIR's spatio-geometric foundation model project, which builds AI that understands space and not just objects, I'm fine-tuning open-source vision-language models (VLMs) so they can judge depth, distance and layout in CCTV footage.</p>
 <ul class="tags"><li>Spatial reasoning</li><li>VLM fine-tuning</li><li>CCTV views</li></ul>
 </div>
 </div>
@@ -401,16 +401,16 @@ const COL = { bg: '#0F1012', panel: '#17191C', fg: '#ECE9E4', muted: '#8F949A', 
 const FONT = 'Instrument Sans, system-ui, sans-serif';
 const MACH = [
   { name: 'DGX station', spec: '4× V100 GPUs, 32 GB each (Volta, 2017)',
-    gates: [[1, 'Memory: 32 GB per GPU, so the 16 GB model fits.'], [0, "BF16 (the model's usual format): too new for this chip, so it falls back to FP16."], [0, '4-bit (AWQ): needs a newer chip (compute capability 7.5+), so no 4-bit here.']],
+    gates: [[1, 'GPU memory: 32 GB per GPU, so the 16 GB model fits.'], [0, "BF16 (the model's usual format): too new for this chip, so it falls back to FP16."], [0, '4-bit (AWQ): needs a newer chip (compute capability 7.5+), so no 4-bit here.']],
     forms: ['BF16', 'BF16', 'FP16', 'FP16'], sizes: [16, 16, 16, 16], result: 'Runs full size, in FP16' },
   { name: 'A100 cluster', spec: 'A100 GPUs, 80 GB each (Ampere, 2020)',
-    gates: [[1, 'Memory: 80 GB, plenty of room.'], [1, 'BF16: supported.'], [1, '4-bit (AWQ): supported, but not needed.']],
+    gates: [[1, 'GPU memory: 80 GB, plenty of room.'], [1, 'BF16: supported.'], [1, '4-bit (AWQ): supported, but not needed.']],
     forms: ['BF16', 'BF16', 'BF16', 'BF16'], sizes: [16, 16, 16, 16], result: 'Runs full size, in BF16' },
   { name: 'RTX A1000', spec: '8 GB (Ampere)',
-    gates: [[0, "Memory: 8 GB, so the 16 GB model won't fit."], [1, 'BF16: supported.'], [1, '4-bit (AWQ): supported, so the model is shrunk to 4 bits.']],
+    gates: [[0, "GPU memory: 8 GB, so the 16 GB model won't fit."], [1, 'BF16: supported.'], [1, '4-bit (AWQ): supported, so the model is shrunk to 4 bits.']],
     forms: ['BF16', 'BF16', 'BF16', '4-bit'], sizes: [16, 16, 16, 4], result: 'Runs at 4 bits, about 4 GB' },
   { name: 'Edge board', spec: '8 GB, shared with the CPU and the operating system',
-    gates: [[0, 'Memory: 8 GB, and the operating system needs some.'], [1, 'BF16: supported.'], [1, '4-bit (AWQ): supported, so the model is shrunk to 4 bits.']],
+    gates: [[0, 'Shared memory: 8 GB for the CPU and GPU together, and the operating system takes some.'], [1, 'BF16: supported.'], [1, '4-bit (AWQ): supported, so the model is shrunk to 4 bits.']],
     forms: ['BF16', 'BF16', 'BF16', '4-bit'], sizes: [16, 16, 16, 4], result: 'Runs at 4 bits, beside the OS' }
 ];
 const QCAP = (coarse) => 'How a quantum SVM draws its boundary, as an illustration: each point becomes a qubit state, the kernel is the overlap between two states, so the boundary is a flat cut through the sphere. It\'s the kernel trick with a qubit as the feature space. Real feature maps use more qubits and can\'t be drawn. ' + (coarse ? 'Drag' : 'Move') + ' across it to turn it.';
@@ -929,7 +929,7 @@ class Viz extends Pointer {
     const A = { w: W, h: H * 0.56 }, P = { x: 0, y: H * 0.62, w: wide ? W * 0.6 : W };
     if (m < 0.98) {
       c.globalAlpha = 1 - m;
-      txt(c, 'What the model gets: 1 frame', 0, 13, 13, COL.muted);
+      txt(c, 'What the model gets: one frame', 0, 13, 13, COL.muted);
       const sh = 64, sw = Math.round(sh * A.w / (A.h - 22));
       blit(c, this.frameShot(10, 4, sw, sh), 0, 22, A.w, A.h - 22);
       c.globalAlpha = 1;
@@ -938,7 +938,7 @@ class Viz extends Pointer {
       c.globalAlpha = m;
       const g = 5, w = (A.w - g * 4) / 5, h = Math.min(w * 0.8, (A.h - 22 - g) / 2), top = 22 + Math.max(0, (A.h - 22 - (2 * h + g)) / 2), play = Math.floor(t * 1.6) % 10;
       const sh = 40, sw = Math.round(sh * w / h), hov = this.mouse;
-      txt(c, 'What the model gets: 10 frames', 0, 13, 13, COL.muted);
+      txt(c, 'What the model gets: a short clip', 0, 13, 13, COL.muted);
       for (let k = 0; k < 10; k++) {
         const x = (k % 5) * (w + g), y = top + Math.floor(k / 5) * (h + g);
         blit(c, this.frameShot(k, k, sw, sh), x, y, w, h);
@@ -982,10 +982,10 @@ class Viz extends Pointer {
     }
     const cardW = 16 * (cw + gp) - gp, bot = top + 2 * ch + gp;
     c.strokeStyle = COL.fg; c.lineWidth = 1.5; c.strokeRect(0.75, top - 5, cardW + 1.5, bot - top + 10);
-    txt(c, 'The 8 GB card', 0, bot + 26, 12, COL.fg, { w: 600 });
-    if (filled > 32.5) txt(c, Math.round(g - 8) + ' GB that has nowhere to go', cardW + 10, bot + 26, 12, COL.bad, { w: 600 });
+    txt(c, small ? 'A1000: 8 GB of GPU memory' : 'The A1000\'s 8 GB of GPU memory', 0, bot + 26, 12, COL.fg, { w: 600 });
+    if (filled > 32.5) txt(c, Math.round(g - 8) + (small ? ' GB too many' : ' GB that has nowhere to go'), small ? W : cardW + 10, bot + 26, 12, COL.bad, small ? { w: 600, align: 'right' } : { w: 600 });
     else if (filled < 30) txt(c, small ? 'free' : 'free: room to run', cardW - 2, bot + 26, 12, COL.good, { w: 600, align: 'right' });
-    const st = bits === 16 ? 2 : bits === 8 ? 1 : 0;
+    const st = g > 8.25 ? 2 : g > 6 ? 1 : 0;
     txt(c, ['Fits, with room to run', 'Fits, but leaves nothing to run with', "Doesn't fit"][st], 0, bot + 58, small ? 16 : 19, [COL.good, COL.warm, COL.bad][st], { w: 500 });
 
     const sy = bot + (small ? 84 : 100);
