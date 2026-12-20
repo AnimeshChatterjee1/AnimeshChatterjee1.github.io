@@ -183,6 +183,7 @@ section+section{border-top:1px solid var(--line)}
 .box-feeds{aspect-ratio:8/7}.box-frames{aspect-ratio:3/4}.box-mem{aspect-ratio:4/5}.box-gpu{aspect-ratio:5/7}.box-deploy{aspect-ratio:4/5}.box-space{aspect-ratio:1/1}.box-qubit{aspect-ratio:1/1}}
 @media (max-width:519px){.box-gpu{aspect-ratio:4/9}}
 @media (max-width:699px){:root{--muted:#A9AEB4;--line:#3A3F46}[data-at=ch-01]{--tint:rgba(143,179,255,.18)}[data-at=ch-02]{--tint:rgba(255,181,71,.15)}[data-at=ch-03]{--tint:rgba(127,211,155,.15)}[data-at=ch-04]{--tint:rgba(180,166,255,.18)}[data-at=ch-05]{--tint:rgba(255,142,94,.17)}[data-at=ch-06]{--tint:rgba(111,214,207,.15)}[data-at=quantum]{--tint:rgba(197,155,255,.16)}.seg{background:rgba(236,233,228,.06)}.fig figcaption,.note{font-size:14px}[data-at=""]{--tint:rgba(255,181,71,.14)}.bd-cool{background:radial-gradient(150% 60% at 0% 0%,rgba(84,112,142,.32),rgba(84,112,142,0) 70%)}.bd-warm{background:radial-gradient(140% 55% at 100% 100%,rgba(255,142,70,.17),rgba(255,142,70,0) 70%)}.intro-after{color:var(--fg)}.toc li:nth-child(1){--ch:#8FB3FF}.toc li:nth-child(2){--ch:#FFB547}.toc li:nth-child(3){--ch:#7FD39B}.toc li:nth-child(4){--ch:#B4A6FF}.toc li:nth-child(5){--ch:#FF8E5E}.toc li:nth-child(6){--ch:#6FD6CF}.toc li .toc-n,.toc a.is-read .toc-n{color:var(--ch);font-weight:600}.toc a{padding-left:14px;box-shadow:inset 3px 0 0 var(--ch)}}
+.tags-top{margin-top:14px;color:var(--fg);opacity:.8}
 </style>
 </head>
 <body>
@@ -237,12 +238,11 @@ section+section{border-top:1px solid var(--line)}
 
 <article id="ch-01" class="ch">
 <div class="ch-head"><p class="ch-n">1<small> of 6</small></p><div><div class="ch-meta"><span>Video understanding, 2026</span></div>
-<h3 class="ch-title">One frame can't tell a fight from a hug.</h3><p class="ch-result"><span class="ch-result-k">Result</span> The model now reads short clips, and look-alike actions each get their own follow-up questions. A journal paper is in preparation.</p></div></div>
+<h3 class="ch-title">One frame can't tell a fight from a hug.</h3><p class="ch-result"><span class="ch-result-k">Result</span> The model now reads short clips, and look-alike actions each get their own follow-up questions. A journal paper is in preparation.</p><ul class="tags tags-top"><li>Video understanding</li><li>Vision-language models</li><li>Prompt engineering</li><li>Qwen3-VL</li><li>BoT-SORT</li></ul></div></div>
 <div class="ch-row">
 <figure class="fig"><div class="box box-frames"><canvas id="cv-frames" aria-hidden="true"></canvas></div><div role="group" aria-label="How many frames the model sees" class="controls"><button type="button" class="seg" data-k="frames" data-i="0" aria-pressed="true">One frame</button><button type="button" class="seg" data-k="frames" data-i="1" aria-pressed="false">A short clip</button></div><figcaption>An illustration: the same moment, seen as one frame and as a short clip.</figcaption></figure>
 <div class="ch-text">
 <p>In my research pipeline for spotting crimes in CCTV footage, tested on UCF-Crime (a standard public set of crime videos), I moved our vision-language model, Qwen3-VL (an AI that looks at video and answers in words), from single frames to short clips, and rewrote its prompts so that actions that look alike, like a fight and a hug, each get their own follow-up questions. The prompting follows a method called ASK-HINT. I'm now writing it up as a journal paper.</p>
-<ul class="tags"><li>Qwen3-VL</li><li>BoT-SORT</li><li>Prompting</li><li>Journal paper in preparation</li></ul>
 </div>
 </div>
 <p class="bridge">Clips let the model tell a fight from a hug, but a model that reads whole clips is large, and the plan was to run it on a small computer beside each camera.</p>
@@ -250,13 +250,12 @@ section+section{border-top:1px solid var(--line)}
 
 <article id="ch-02" class="ch ch-flip">
 <div class="ch-head"><p class="ch-n">2<small> of 6</small></p><div><div class="ch-meta"><span>Model optimization, 2026</span></div>
-<h3 class="ch-title ch-title-long">The model needs 16 GB of GPU memory just to load. The GPUs we can put beside a camera have 8.</h3><p class="ch-result"><span class="ch-result-k">Result</span> Every model size from 2B to 8B now runs at 4 bits. At 8B it's 1.28× faster, and 96.8% of its answers are unchanged.</p></div></div>
+<h3 class="ch-title ch-title-long">The model needs 16 GB of GPU memory just to load. The GPUs we can put beside a camera have 8.</h3><p class="ch-result"><span class="ch-result-k">Result</span> I quantized every model size from 2B to 8B down to 4 bits. At 8B it's 1.28× faster, and 96.8% of its answers are unchanged.</p><ul class="tags tags-top"><li>Quantization</li><li>AWQ</li><li>llmcompressor</li><li>Model compression</li><li>Qwen3-VL</li></ul></div></div>
 <div class="ch-row">
 <figure class="fig"><div class="box box-mem"><canvas id="cv-mem" aria-hidden="true"></canvas></div><div role="group" aria-label="Precision of the weights" class="controls"><button type="button" class="seg" data-k="mem" data-i="0" aria-pressed="true">16-bit</button><button type="button" class="seg" data-k="mem" data-i="1" aria-pressed="false">8-bit</button><button type="button" class="seg" data-k="mem" data-i="2" aria-pressed="false">4-bit</button></div><figcaption>Each cell in the bar is a quarter of a gigabyte. The bar counts the weights only; running the model needs more GPU memory on top. Fewer bits per weight means fewer values a weight can take, so every weight is rounded to the nearest one. At 4 bits there are only 16, and nearby weights end up stored as the same number.</figcaption></figure>
 <div class="ch-text">
 <p>I quantized Qwen3-VL from 16 bits per weight down to 4 with AWQ, for every size from 2 billion parameters (2B) up to 8 billion (8B). AWQ looks at sample images to find the weights that matter most and keeps those precise, so I calibrated it on CCTV frames instead of generic photos.</p>
 <div class="stats"><div class="stat"><span class="stat-num">1.28×</span><span class="stat-label">faster than the full-precision model</span></div><div class="stat"><span class="stat-num">96.8%</span><span class="stat-label">of its answers matched the full-precision model's</span></div></div>
-<ul class="tags"><li>AWQ</li><li>llmcompressor</li><li>Qwen3-VL</li></ul>
 </div>
 </div>
 <p class="bridge">With the model shrunk to 4 bits, it finally loaded into the A1000's 8 GB of GPU memory. The next question was whether it could answer fast enough to keep up with a live camera.</p>
@@ -264,7 +263,7 @@ section+section{border-top:1px solid var(--line)}
 
 <article id="ch-03" class="ch">
 <div class="ch-head"><p class="ch-n">3<small> of 6</small></p><div><div class="ch-meta"><span>Inference, 2026</span></div>
-<h3 class="ch-title">Even when the model fits, most of the GPU sits unused.</h3><p class="ch-result"><span class="ch-result-k">Result</span> 2.3× faster than the standard Hugging Face setup, and stable on an A1000 with 8 GB of GPU memory.</p></div></div>
+<h3 class="ch-title">Even when the model fits, most of the GPU sits unused.</h3><p class="ch-result"><span class="ch-result-k">Result</span> 2.3× faster than the standard Hugging Face setup, and stable on an A1000 with 8 GB of GPU memory.</p><ul class="tags tags-top"><li>Inference optimization</li><li>vLLM</li><li>Continuous batching</li><li>PagedAttention</li><li>FlashInfer</li></ul></div></div>
 <div class="ch-row">
 <figure class="fig"><div class="box box-gpu"><canvas id="cv-gpu" aria-hidden="true"></canvas></div><div role="group" aria-label="How requests are served" class="controls"><button type="button" class="seg" data-k="gpu" data-i="0" aria-pressed="true">Without vLLM</button><button type="button" class="seg" data-k="gpu" data-i="1" aria-pressed="false">With vLLM</button></div><figcaption><span>An illustration, not a measurement: a generic camera pipeline, not our production one. The GPU drawn is one V100 from our lab server, with 80 compute units and 32 GB of GPU memory. “Answer memory” is the part of GPU memory the model fills while it writes an answer (the KV cache). The run starts over every 45 seconds.</span></figcaption></figure>
 <div class="ch-text">
@@ -279,7 +278,6 @@ section+section{border-top:1px solid var(--line)}
 <p class="note">Before any of this, the A1000, with 8 GB of GPU memory, was already 4× faster than the V100 with 32 GB. It's a newer generation of chip (Ampere vs Volta), and it runs a newer CUDA version that the DGX station's driver can't.</p>
 </div>
 <div class="stats"><div class="stat"><span class="stat-num">2.3×</span><span class="stat-label">faster with vLLM than with the standard Hugging Face setup</span></div></div>
-<ul class="tags"><li>vLLM</li><li>Batching</li><li>FlashInfer</li></ul>
 </div>
 </div>
 <p class="bridge">vLLM kept the A1000's GPU busy, but the A1000 is only one of the four kinds of machine our models have to run on.</p>
@@ -287,12 +285,11 @@ section+section{border-top:1px solid var(--line)}
 
 <article id="ch-04" class="ch ch-flip">
 <div class="ch-head"><p class="ch-n">4<small> of 6</small></p><div><div class="ch-meta"><span>Deployment, 2026</span></div>
-<h3 class="ch-title">Every machine needs its own version of the same model.</h3><p class="ch-result"><span class="ch-result-k">Result</span> The same models run on a DGX station, an A100 cluster, an RTX A1000 and edge boards.</p></div></div>
+<h3 class="ch-title">Every machine needs its own version of the same model.</h3><p class="ch-result"><span class="ch-result-k">Result</span> The same models run on a DGX station, an A100 cluster, an RTX A1000 and edge boards.</p><ul class="tags tags-top"><li>Deployment</li><li>DGX station</li><li>A100 HPC</li><li>RTX A1000</li><li>Edge boards</li></ul></div></div>
 <div class="ch-row">
 <figure class="fig"><div class="box box-deploy"><canvas id="cv-deploy" aria-hidden="true"></canvas></div><div role="group" aria-label="Machine" class="controls"><button type="button" class="seg" data-k="deploy" data-i="0" aria-pressed="true">DGX station</button><button type="button" class="seg" data-k="deploy" data-i="1" aria-pressed="false">A100</button><button type="button" class="seg" data-k="deploy" data-i="2" aria-pressed="false">RTX A1000</button><button type="button" class="seg" data-k="deploy" data-i="3" aria-pressed="false">Edge board</button></div><figcaption>Pick a machine and watch what the model has to become to run on it.</figcaption></figure>
 <div class="ch-text">
 <p>I've deployed our models on a DGX station (a shared lab server with four V100 GPUs with 32 GB of GPU memory each), an A100 HPC cluster, an RTX A1000 with 8 GB of GPU memory, and edge boards whose CPU and GPU share 8 GB. The hardware decides what the model becomes. The V100s have plenty of GPU memory but are too old for BF16 and 4-bit kernels. The 8 GB machines support everything but run short of memory.</p>
-<ul class="tags"><li>DGX station</li><li>A100 HPC</li><li>RTX A1000</li><li>Edge boards</li></ul>
 </div>
 </div>
 <p class="bridge">Once the model ran on every machine, the brief grew: instead of only spotting crimes, it now has to notice people loitering, crowds forming and objects being hidden.</p>
@@ -300,14 +297,13 @@ section+section{border-top:1px solid var(--line)}
 
 <article id="ch-05" class="ch ch-wide">
 <div class="ch-head"><p class="ch-n">5<small> of 6</small></p><div><div class="ch-meta"><span>Data, ongoing</span></div>
-<h3 class="ch-title ch-title-long">No public dataset has all three, filmed the way our cameras see.</h3><p class="ch-result"><span class="ch-result-k">So far</span> An RGB and thermal rig on one mount, synced frame for frame, with about 300 takes planned.</p></div></div>
+<h3 class="ch-title ch-title-long">No public dataset has all three, filmed the way our cameras see.</h3><p class="ch-result"><span class="ch-result-k">So far</span> An RGB and thermal rig on one mount, synced frame for frame, with about 300 takes planned.</p><ul class="tags tags-top"><li>Dataset design</li><li>RGB and thermal</li><li>Multi-sensor sync</li><li>CVAT annotation</li><li>FLIR Boson</li></ul></div></div>
 <div class="ch-row">
 <figure class="fig"><div class="box box-wipe"><canvas id="cv-wipe" aria-hidden="true"></canvas></div><figcaption id="wipe-cap">Move across to compare. Both cameras share one mount and one clock.</figcaption></figure>
 <div class="ch-text">
 <p>UCF-Crime, the public benchmark we started on, has none of the three. Other datasets do, but each uses different cameras and different definitions, and there isn't even an agreed definition of loitering. So we're filming all three on campus, on the same setup we'll deploy: an RGB GoPro and a FLIR thermal camera on one mount, synced frame for frame. The thermal camera sees body heat, so it still works at night. We plan about 300 takes, annotated in CVAT.</p>
 <span class="list-title">What ours adds</span>
 <ul class="list"><li>All three behaviours in one set, labelled one way</li><li>RGB and thermal video from one mount, synced frame for frame</li><li>Our own cameras and campus, the setup the model will run on</li></ul>
-<ul class="tags"><li>FLIR Boson</li><li>Multi-sensor sync</li><li>CVAT</li></ul>
 </div>
 </div>
 <p class="bridge">Recording our own footage solves the data problem, but loitering and crowding are judged in metres, and the model only ever sees pixels.</p>
@@ -315,12 +311,11 @@ section+section{border-top:1px solid var(--line)}
 
 <article id="ch-06" class="ch ch-flip">
 <div class="ch-head"><p class="ch-n">6<small> of 6</small></p><div><div class="ch-meta"><span>Spatial reasoning, ongoing</span></div>
-<h3 class="ch-title ch-title-long">These models can name what's in a frame. Ask how far apart two people are, and they guess.</h3><p class="ch-result"><span class="ch-result-k">Now</span> Fine-tuning open-source VLMs to judge depth, distance and layout in CCTV footage.</p></div></div>
+<h3 class="ch-title ch-title-long">These models can name what's in a frame. Ask how far apart two people are, and they guess.</h3><p class="ch-result"><span class="ch-result-k">Now</span> Fine-tuning open-source VLMs to judge depth, distance and layout in CCTV footage.</p><ul class="tags tags-top"><li>Spatial reasoning</li><li>VLM fine-tuning</li><li>Depth and distance</li><li>CCTV</li></ul></div></div>
 <div class="ch-row">
 <figure class="fig"><div class="box box-space"><canvas id="cv-space" aria-hidden="true"></canvas></div><div role="group" aria-label="How far from the camera" class="controls"><button type="button" class="seg" data-k="space" data-i="0" aria-pressed="true">Near</button><button type="button" class="seg" data-k="space" data-i="1" aria-pressed="false">Middle</button><button type="button" class="seg" data-k="space" data-i="2" aria-pressed="false">Far</button></div><figcaption>The same two metres at three distances, drawn at the resolution the model receives. It only gets the pixels.</figcaption></figure>
 <div class="ch-text">
 <p>On CSIR's spatio-geometric foundation model project, which builds AI that understands space and not just objects, I'm fine-tuning open-source vision-language models (VLMs) so they can judge depth, distance and layout in CCTV footage.</p>
-<ul class="tags"><li>Spatial reasoning</li><li>VLM fine-tuning</li><li>CCTV views</li></ul>
 </div>
 </div>
 </article>
@@ -332,14 +327,13 @@ section+section{border-top:1px solid var(--line)}
 <h2 id="q-title" class="sec-title">Before pixels, qubits</h2>
 <article class="ch">
 <div><div class="ch-meta"><span class="ch-num">Before this</span><span>Quantum machine learning, 2023 to 2025</span></div>
-<h3 class="ch-title">No straight line can split these two groups. On a qubit, one flat cut can.</h3></div>
+<h3 class="ch-title">No straight line can split these two groups. On a qubit, one flat cut can.</h3><ul class="tags tags-top"><li>Qiskit</li><li>AWS Braket</li><li>PennyLane</li><li>Quantum SVM</li><li>Quantum neural networks</li></ul></div>
 <div class="ch-row">
 <figure class="fig"><div class="box box-qubit"><canvas id="cv-qubit" aria-hidden="true"></canvas></div><div role="group" aria-label="How the data is placed" class="controls"><button type="button" class="seg" data-k="qubit" data-i="0" aria-pressed="true">Flat</button><button type="button" class="seg" data-k="qubit" data-i="1" aria-pressed="false">On a qubit</button></div><figcaption id="qubit-cap"></figcaption></figure>
 <div class="ch-text">
 <p>As a research intern at CSIR-CSIO I built quantum SVM and quantum neural network classifiers in Qiskit, ran them on AWS Braket and benchmarked them against classical models. Different hardware, same problem I work on now: getting useful answers out of a machine with tight limits.</p>
 <p>In 2024 I earned IBM's Quantum Excellence badge at the Qiskit Global Summer School and completed the IBM Quantum Challenge. I also co-founded Quantumplators, a student quantum computing group, and mentored juniors through the same summer school and challenge.</p>
 <div class="links"><a class="link" href="https://www.credly.com/badges/434ceef9-42ea-4619-a75f-69778b48e85e">Qiskit Global Summer School 2024: Quantum Excellence</a><a class="link" href="https://www.credly.com/badges/b69f8558-77e2-4ff0-8171-c67c00d7f2a0">IBM Quantum Challenge 2024</a></div>
-<ul class="tags"><li>Qiskit</li><li>AWS Braket</li><li>PennyLane</li><li>Quantum SVM</li><li>Quantum neural networks</li></ul>
 </div>
 </div>
 </article>
